@@ -7,6 +7,8 @@ const TARGET_REPO = process.env.TARGET_REPO || 'currentastic567/mc-8gb-server-v2
 const SELF_URL = (process.env.RENDER_EXTERNAL_URL || 'https://mc-waker-npdx.onrender.com').replace(/\/$/, '');
 const ADMIN_SECRET = (process.env.ADMIN_PASS || 'gemini56').trim();
 const PUBLIC_DOMAIN = (process.env.PUBLIC_DOMAIN || '').trim(); // Optional permanent SRV domain e.g. play.corneasmp.xyz
+const IDLE_STOP_MS = 15 * 60 * 1000;
+let zeroPlayersSince = null;
 
 const ACCOUNTS = [
   { name: 'Account 1', token: process.env.GH_TOKEN_1 },
@@ -831,7 +833,7 @@ const server = http.createServer(async (req, res) => {
       liveLogs: typeof body.liveLogs === 'string' ? body.liveLogs : state.liveLogs,
       logFiles: Array.isArray(body.logFiles) ? body.logFiles : state.logFiles,
       lastHeartbeat: Date.now(),
-    });
+    }); if (state.state === 'online' && state.players === 0) { if (!zeroPlayersSince) zeroPlayersSince = Date.now(); } else { zeroPlayersSince = null; }
     const out = pendingTasks;
     pendingTasks = [];
     res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -908,3 +910,4 @@ server.listen(PORT, () => {
 setInterval(() => {
   httpsJson(`${SELF_URL}/health`).catch(() => {});
 }, 10 * 60 * 1000);
+setInterval(() => { if (state.state === 'online' && zeroPlayersSince && Date.now() - zeroPlayersSince >= IDLE_STOP_MS) { stopAllCodespaces('15-min idle auto-stop').catch(() => {}); } }, 30000);
