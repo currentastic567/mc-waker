@@ -123,9 +123,10 @@ async function triggerWakeAll(force = false) {
       const headers = { Authorization: `Bearer ${acc.token.trim()}` };
       const list = await httpsJson('https://api.github.com/user/codespaces', { headers });
       const spaces = (list.data && list.data.codespaces) || [];
-      const target = spaces.find(
-        (c) => c.repository && c.repository.full_name && c.repository.full_name.toLowerCase() === TARGET_REPO.toLowerCase()
-      );
+      const matching = spaces
+        .filter((c) => c.repository && c.repository.full_name && c.repository.full_name.toLowerCase() === TARGET_REPO.toLowerCase())
+        .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+      const target = matching[0];
       if (!target) continue;
       if (target.state === 'Available') {
         state.codespace = target.name;
