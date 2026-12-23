@@ -252,7 +252,7 @@ a{color:#38bdf8;text-decoration:none;font-weight:600}</style></head><body>
 }
 
 function renderAdminHtml() {
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  return String.raw`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>${SERVER_NAME} — Aternos Control Panel</title>
 <style>
 :root{--bg:#0b0f17;--sidebar:#101622;--card:#141c2b;--card2:#0e1420;--border:#223047;--text:#e5e7eb;--muted:#94a3b8;--green:#22c55e;--blue:#3b82f6;--amber:#f59e0b;--red:#ef4444;--cyan:#38bdf8}
